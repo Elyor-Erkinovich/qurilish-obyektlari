@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Қурилиш Назорати ва Мониторинг Портали | Netlify Ready</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- SheetJS & HTML2PDF for Client-side Excel & PDF Exports -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+
+  <!-- LOGIN SCREEN OVERLAY (Netlify & Multi-User Protection) -->
+  <div id="loginScreen" class="login-screen active">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2>Қурилиш Назорати Портали</h2>
+        <p>Тизимга кириш учун логин ва паролингизни киритинг</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div id="loginError" class="login-error" style="display: none;">
+          <i class="fa-solid fa-circle-exclamation"></i> Логин ёки пароль нотўғри!
+        </div>
+
+        <div class="form-group">
+          <label for="loginUsername"><i class="fa-solid fa-user"></i> Логин:</label>
+          <input type="text" id="loginUsername" placeholder="Логинни киритинг" value="admin" required>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword"><i class="fa-solid fa-key"></i> Пароль:</label>
+          <input type="password" id="loginPassword" placeholder="Паролни киритинг" value="admin123" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Тизимга Кириш
+        </button>
+
+        <div class="login-credentials-hint">
+          <i class="fa-solid fa-shield-halved"></i> Стандарт кириш маълумотлари:<br>
+          <strong>Логин:</strong> admin &nbsp;|&nbsp; <strong>Пароль:</strong> admin123
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Main Navigation Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-helmet-safety"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Қурилиш Назорати Портали</h1>
+          <span>161 та объект ва 12 та позиция фото-ҳисобот тизими</span>
+        </div>
+      </div>
+
+      <!-- Netlify Cloud Status Chip -->
+      <div id="lanLinkBadge" class="lan-badge" title="Netlify Cloud манзили">
+        <i class="fa-solid fa-cloud"></i> Мақоми: <strong id="lanUrlText">Netlify Cloud Active</strong>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnNewObject" class="btn btn-primary">
+          <i class="fa-solid fa-plus-circle"></i> Янги объект
+        </button>
+        <button id="btnExportExcel" class="btn btn-success">
+          <i class="fa-solid fa-file-excel"></i> Excel Экспорт
+        </button>
+        <button id="btnThemeToggle" class="btn btn-icon" title="Манзара режими">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button id="btnLogout" class="btn btn-outline-danger btn-sm" title="Тизимдан чиқиш">
+          <i class="fa-solid fa-power-off"></i> Чиқиш
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs Bar -->
+    <nav class="nav-tabs-bar">
+      <div class="nav-tabs-container">
+        <button class="nav-tab active" data-tab="tabDashboard">
+          <i class="fa-solid fa-chart-pie"></i> Дашборд ва Таҳлил
+        </button>
+        <button class="nav-tab" data-tab="tabObjects">
+          <i class="fa-solid fa-city"></i> 161 Объектлар Реестри
+        </button>
+        <button class="nav-tab" data-tab="tabPositions">
+          <i class="fa-solid fa-list-check"></i> 12 Назорат Позициялари
+        </button>
+        <button class="nav-tab" data-tab="tabReports">
+          <i class="fa-solid fa-folder-tree"></i> Ҳисобот Маркази
+        </button>
+        <button class="nav-tab" data-tab="tabSettings">
+          <i class="fa-solid fa-sliders"></i> Созламалар
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Website Content Area -->
+  <main class="main-container">
+
+    <!-- SECTION 1: DASHBOARD TAB -->
+    <section id="tabDashboard" class="tab-content active">
+      <!-- Welcome Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-text">
+          <h2><i class="fa-solid fa-chart-line"></i> Қурилиш объектлари ягона мониторинг тизими</h2>
+          <p>161 та объектнинг 12 та позиция бўйича мувофиқлиги, фото-ҳисоботлар жамланмаси ва умумий ривожланиш динамикаси</p>
+        </div>
+        <div class="hero-quick-stats">
+          <div class="quick-stat-box">
+            <span class="qs-label">Объектлар жами</span>
+            <span class="qs-val" id="qsTotal">161</span>
+          </div>
+          <div class="quick-stat-box">
+            <span class="qs-label">Жараёндагилар</span>
+            <span class="qs-val text-success" id="qsInProgress">0</span>
+          </div>
+          <div class="quick-stat-box">
+            <span class="qs-label">95% юқори</span>
+            <span class="qs-val text-warning" id="qsAbove95">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Dashboard Grid -->
+      <div class="dashboard-grid">
+        <div class="stat-card total" onclick="switchTab('tabObjects')">
+          <div class="stat-icon"><i class="fa-solid fa-city"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTotal">161</span>
+            <span class="stat-label">Жами объектлар</span>
+          </div>
+          <div class="stat-badge">100%</div>
+        </div>
+
+        <div class="stat-card success" onclick="filterByStatus('Жараёнда'); switchTab('tabObjects');">
+          <div class="stat-icon"><i class="fa-solid fa-person-digging"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statInProgress">0</span>
+            <span class="stat-label">Қурилиш жараёнида</span>
+          </div>
+          <div class="stat-progress">
+            <div class="progress-bar" id="barInProgress" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="stat-card danger" onclick="filterByStatus('Тўхтатилган'); switchTab('tabObjects');">
+          <div class="stat-icon"><i class="fa-solid fa-circle-pause"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statStopped">0</span>
+            <span class="stat-label">Қурилиш тўхтатилган</span>
+          </div>
+          <div class="stat-progress">
+            <div class="progress-bar bg-danger" id="barStopped" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="stat-card warning" onclick="filterByProgress('95% юқори'); switchTab('tabObjects');">
+          <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statAbove95">0</span>
+            <span class="stat-label">Қурилиш фоизи: 95% юқори</span>
+          </div>
+          <div class="stat-progress">
+            <div class="progress-bar bg-warning" id="barAbove95" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytical Distribution Grid -->
+      <div class="analytics-row">
+        <!-- Object Types Distribution -->
+        <div class="analytics-card">
+          <h3><i class="fa-solid fa-layer-group"></i> Объект турлари бўйича тақсимот</h3>
+          <div class="chart-bars-list">
+            <div class="chart-bar-item">
+              <div class="cb-label"><span>Турар-жой объектлари</span> <strong id="valResidential">0</strong></div>
+              <div class="stat-progress"><div class="progress-bar" id="barResidential" style="width:0%"></div></div>
+            </div>
+            <div class="chart-bar-item">
+              <div class="cb-label"><span>Ижтимоий соҳа объектлари</span> <strong id="valSocial">0</strong></div>
+              <div class="stat-progress"><div class="progress-bar bg-info" id="barSocial" style="width:0%"></div></div>
+            </div>
+            <div class="chart-bar-item">
+              <div class="cb-label"><span>Нотурар муассасалар</span> <strong id="valNonRes">0</strong></div>
+              <div class="stat-progress"><div class="progress-bar bg-warning" id="barNonRes" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Object Sizes Distribution -->
+        <div class="analytics-card">
+          <h3><i class="fa-solid fa-ruler-combined"></i> Қурилиш ҳажми бўйича тақсимот</h3>
+          <div class="chart-bars-list">
+            <div class="chart-bar-item">
+              <div class="cb-label"><span>Катта ҳажмдаги объектлар</span> <strong id="valSizeLarge">0</strong></div>
+              <div class="stat-progress"><div class="progress-bar bg-success" id="barSizeLarge" style="width:0%"></div></div>
+            </div>
+            <div class="chart-bar-item">
+              <div class="cb-label"><span>Ўрта ҳажмдаги объектлар</span> <strong id="valSizeMedium">0</strong></div>
+              <div class="stat-progress"><div class="progress-bar bg-info" id="barSizeMedium" style="width:0%"></div></div>
+            </div>
+            <div class="chart-bar-item">
+              <div class="cb-label"><span>Кичик ҳажмдаги объектлар</span> <strong id="valSizeSmall">0</strong></div>
+              <div class="stat-progress"><div class="progress-bar bg-warning" id="barSizeSmall" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: OBJECTS DIRECTORY TAB (161 OBJECTS) -->
+    <section id="tabObjects" class="tab-content">
+      <!-- Toolbar: Search & Filters -->
+      <div class="toolbar-section">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Объект номи, манзили, координатаси ёки пудратчисини излаш...">
+        </div>
+
+        <div class="filter-group">
+          <select id="regionFilter" class="filter-select">
+            <option value="">Барча ҳудудлар</option>
+          </select>
+
+          <select id="typeFilter" class="filter-select">
+            <option value="">Барча турлар</option>
+            <option value="Турар-жой">Турар-жой</option>
+            <option value="Ижтимоий">Ижтимоий</option>
+            <option value="Нотурар">Нотурар</option>
+          </select>
+
+          <select id="sizeFilter" class="filter-select">
+            <option value="">Барча ҳажмлар</option>
+            <option value="Катта">Катта</option>
+            <option value="Ўрта">Ўрта</option>
+            <option value="Кичик">Кичик</option>
+          </select>
+
+          <select id="statusFilter" class="filter-select">
+            <option value="">Барча ҳолатлар</option>
+            <option value="Жараёнда">Жараёнда</option>
+            <option value="Тўхтатилган">Тўхтатилган</option>
+          </select>
+
+          <select id="progressFilter" class="filter-select">
+            <option value="">Қурилиш фоизи</option>
+            <option value="95% юқори">95% юқори</option>
+            <option value="95% паст">95% паст</option>
+          </select>
+
+          <select id="posDefectFilter" class="filter-select">
+            <option value="">Талаб этиладиган позиция</option>
+          </select>
+
+          <div class="view-switch">
+            <button id="viewGridBtn" class="btn-icon active" title="Карточка кўриниши"><i class="fa-solid fa-table-cells-large"></i></button>
+            <button id="viewTableBtn" class="btn-icon" title="Жадвал кўриниши"><i class="fa-solid fa-table-list"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Objects Display Container -->
+      <div id="objectsContainer" class="objects-grid-view">
+        <!-- Dynamic object cards or table rows loaded via JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 3: 12 POSITIONS DIRECTORY TAB -->
+    <section id="tabPositions" class="tab-content">
+      <div class="positions-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-list-check"></i> 12 та Назорат Йўналиши бўйича Умумий Статистика</h2>
+        </div>
+        <div class="positions-grid expanded" id="positionsGrid">
+          <!-- Dynamic position cards rendered via app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: REPORTS CENTER TAB -->
+    <section id="tabReports" class="tab-content">
+      <div class="reports-hub">
+        <div class="report-card">
+          <div class="report-icon bg-excel"><i class="fa-solid fa-file-excel"></i></div>
+          <div class="report-info">
+            <h3>161 Объект бўйича Форматланган Excel Ҳисоботи (.xlsx)</h3>
+            <p>Мастер листда барча 161 объект ва 12 позиция йиғма жадвали ҳамда ҳар бир объект учун алоҳида листлар билан</p>
+          </div>
+          <button onclick="exportToExcelMultiSheet()" class="btn btn-success">
+            <i class="fa-solid fa-download"></i> Excel Йуклаш
+          </button>
+        </div>
+
+        <div class="report-card">
+          <div class="report-icon bg-import"><i class="fa-solid fa-file-import"></i></div>
+          <div class="report-info">
+            <h3>Маълумотларни Excel орқали оммавий импорт қилиш</h3>
+            <p>Тайёр Excel фалингизни тизимга юклаб, объектлар базасини бир зумда янгиланг ёки тўлдиринг</p>
+          </div>
+          <button onclick="triggerExcelImport()" class="btn btn-secondary">
+            <i class="fa-solid fa-upload"></i> Файл Танлаш
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SETTINGS TAB -->
+    <section id="tabSettings" class="tab-content">
+      <div class="settings-card-wrapper">
+        <h2><i class="fa-solid fa-sliders"></i> 12 та Йўналиш (Позициялар) Номларини Созлаш</h2>
+        <p class="text-muted">Тизимдаги 12 та текширув йўналишининг номини ташкилотингиз стандартига мувофиқ ўзгартиришингиз мумкин:</p>
+        <form id="settingsForm" class="settings-form-list">
+          <div id="posSettingsInputs">
+            <!-- Dynamic position name inputs -->
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-save"></i> Созламаларни сақлаш</button>
+          </div>
+        </form>
+
+        <hr style="border-color: var(--border-color); margin: 1.5rem 0;">
+
+        <h2><i class="fa-solid fa-key"></i> Кириш Паролини Ўзгартириш</h2>
+        <form id="changeAuthForm" class="settings-form-list">
+          <div class="form-group">
+            <label>Янги Логин:</label>
+            <input type="text" id="newUsername" value="admin" required>
+          </div>
+          <div class="form-group">
+            <label>Янги Пароль:</label>
+            <input type="password" id="newPassword" value="admin123" required>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-lock"></i> Паролни Янгилаш</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Inspection & Photo Upload Modal for 12 Positions -->
+  <div id="inspectionModal" class="modal">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge" id="modalObjectCode">ТШҲҚ-001</span>
+          <h2 id="modalObjectName">Объект номи</h2>
+        </div>
+        <div class="modal-actions-top">
+          <button id="btnExportPDF" class="btn btn-outline-danger btn-sm">
+            <i class="fa-solid fa-file-pdf"></i> PDF Фото-Ҳисобот
+          </button>
+          <button class="close-modal">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Site Summary Details Bar -->
+        <div class="site-meta-bar">
+          <div class="meta-item"><i class="fa-solid fa-location-dot"></i> Манзил: <span id="modalObjectAddress">-</span></div>
+          <div class="meta-item"><i class="fa-solid fa-map-pin"></i> Координата: <span id="modalObjectCoordinates">-</span></div>
+          <div class="meta-item"><i class="fa-solid fa-building-flag"></i> Тури: <strong id="modalObjectType">-</strong></div>
+          <div class="meta-item"><i class="fa-solid fa-ruler-combined"></i> Ҳажми: <strong id="modalObjectSize">-</strong></div>
+          <div class="meta-item"><i class="fa-solid fa-signal"></i> Ҳолати: <span class="badge" id="modalObjectStatus">-</span></div>
+          <div class="meta-item"><i class="fa-solid fa-chart-line"></i> Фоизи: <span class="badge" id="modalObjectProgress">-</span></div>
+        </div>
+
+        <div class="inspection-layout">
+          <!-- Position Selector Sidebar -->
+          <div class="pos-sidebar">
+            <div class="sidebar-title">12 та позициялар</div>
+            <ul id="posNavList" class="pos-nav-list">
+              <!-- Rendered dynamically -->
+            </ul>
+          </div>
+
+          <!-- Position Detail & Photo Upload Main Area -->
+          <div class="pos-detail-content">
+            <div class="pos-header-info">
+              <h3 id="currentPosTitle">1. Ҳудудни ўраш, тасдиқланган банер ўрнатиш ва объект паспорти</h3>
+              <p id="currentPosDesc">Объект атрофи тўлиқ ўралганлиги, паспорт ва банер борлиги</p>
+            </div>
+
+            <form id="posForm" class="pos-form">
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label><i class="fa-solid fa-list-check"></i> Позиция бўйича мақом (3 та жавоб варианти):</label>
+                  <div class="status-radio-group">
+                    <label class="radio-card radio-success">
+                      <input type="radio" name="posStatus" value="Ўрнатилди">
+                      <span><i class="fa-solid fa-check"></i> Ўрнатилди</span>
+                    </label>
+                    <label class="radio-card radio-danger">
+                      <input type="radio" name="posStatus" value="Талаб этилади">
+                      <span><i class="fa-solid fa-triangle-exclamation"></i> Талаб этилади</span>
+                    </label>
+                    <label class="radio-card radio-secondary">
+                      <input type="radio" name="posStatus" value="Талаб этилмайди">
+                      <span><i class="fa-solid fa-minus"></i> Талаб этилмайди</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="posNotes"><i class="fa-solid fa-pen"></i> Текширувчи хулосаси ва изоҳлари:</label>
+                <textarea id="posNotes" rows="3" placeholder="Ушбу позиция бўйича текширув натижалари ва ҳолатини ёзинг..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="posInspector"><i class="fa-solid fa-user-check"></i> Ўрганган ходим Ф.И.Ш.:</label>
+                <input type="text" id="posInspector" placeholder="Масалан: Саидкамолов Элёр">
+              </div>
+
+              <!-- Photo Upload Box -->
+              <div class="form-group">
+                <label><i class="fa-solid fa-camera"></i> Фото-ҳисобот суратлари (Юклаш ва бириктириш):</label>
+                <div class="photo-dropzone" id="photoDropzone">
+                  <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                  <p>Суратни бу ерга судраб келтиринг ёки <strong>танлаш учун босинг</strong></p>
+                  <span>(JPG, PNG, WEBP — бир нечта суратларни бирданига юклаш мумкин)</span>
+                  <input type="file" id="photoFileInput" accept="image/*" multiple style="display: none;">
+                </div>
+
+                <div class="photo-gallery" id="posPhotoGallery">
+                  <!-- Photos rendered dynamically -->
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i> Сақлаш ва кейингисига ўтиш
+                </button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Object Modal -->
+  <div id="objectModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalObjectFormTitle">Янги Қурилиш Объекти Қўшиш</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="siteForm">
+          <input type="hidden" id="siteEditId">
+          
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="siteCode">Объект шифри:</label>
+              <input type="text" id="siteCode" placeholder="Масалан: ТШҲҚ-162" required>
+            </div>
+            <div class="form-group flex-1">
+              <label for="siteObjectType">Объект тури:</label>
+              <select id="siteObjectType" required>
+                <option value="Турар-жой">Турар-жой</option>
+                <option value="Ижтимоий">Ижтимоий</option>
+                <option value="Нотурар">Нотурар</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="siteName">Объект номи:</label>
+            <input type="text" id="siteName" placeholder="Масалан: 16-қаватли турар-жой мажмуаси" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="siteRegion">Ҳудуд / Туман:</label>
+              <input type="text" id="siteRegion" placeholder="Масалан: Тошкент ш., Юнусобод тумани" required>
+            </div>
+            <div class="form-group flex-1">
+              <label for="siteAddress">Аниқ манзили:</label>
+              <input type="text" id="siteAddress" placeholder="Масалан: Амир Темур кўчаси, 45-уй">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="siteCoordinates">Координатаси (GPS):</label>
+              <input type="text" id="siteCoordinates" placeholder="Масалан: 41.311081, 69.240562">
+            </div>
+            <div class="form-group flex-1">
+              <label for="siteSize">Ҳажми:</label>
+              <select id="siteSize">
+                <option value="Катта">Катта</option>
+                <option value="Ўрта">Ўрта</option>
+                <option value="Кичик">Кичик</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="siteStatus">Ҳолати:</label>
+              <select id="siteStatus">
+                <option value="Жараёнда">Жараёнда</option>
+                <option value="Тўхтатилган">Тўхтатилган</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label for="siteProgressCategory">Қурилиш фоизи:</label>
+              <select id="siteProgressCategory">
+                <option value="95% паст">95% паст</option>
+                <option value="95% юқори">95% юқори</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="siteContractor">Пудратчи ташкилот:</label>
+              <input type="text" id="siteContractor" placeholder="ООО 'Stroy Building'">
+            </div>
+            <div class="form-group flex-1">
+              <label for="siteInspector">Масъул текширувчи:</label>
+              <input type="text" id="siteInspector" placeholder="Элёр Саидкамолов">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary close-modal">Бекор қилиш</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Сақлаш</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Lightbox Photo Viewer -->
+  <div id="lightboxModal" class="lightbox-modal">
+    <span class="lightbox-close">&times;</span>
+    <img id="lightboxImg" src="" alt="Катта сурат">
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- Hidden Container for Printable PDF Report Generation -->
+  <div id="pdfPrintContainer" style="display: none;"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "qurilish-nazorati-161",
+  "version": "1.0.0",
+  "description": "161 та қурилиш объекти ва 12 та йўналиш бўйича фото-ҳисобот ва мониторинг тизими",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["construction", "inspection", "photo-report", "monitoring", "uzbekistan"],
+  "author": "Antigravity AI",
+  "license": "ISC"
+}
